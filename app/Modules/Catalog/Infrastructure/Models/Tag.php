@@ -23,6 +23,7 @@ class Tag extends Model
         'name',
         'slug',
         'is_main',
+        'svg',
     ];
 
     protected $casts = [

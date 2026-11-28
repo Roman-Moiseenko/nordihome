@@ -11,7 +11,7 @@ class TagViewData
         public string $name,
         public string $slug,
         public bool $isMain,
-      //  public int $count
+        public ?string $svg,
     )
     {
 
@@ -22,8 +22,9 @@ class TagViewData
         return new self(
             id: $tagEntity->id,
             name: $tagEntity->name,
-            slug: $tagEntity->slug,
+            slug: (string) $tagEntity->slug,
             isMain: $tagEntity->isMain,
+            svg: $tagEntity->svg,
         );
     }
 }

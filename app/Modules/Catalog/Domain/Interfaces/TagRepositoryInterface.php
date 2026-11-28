@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Domain\Interfaces;
 
+use App\Modules\Catalog\Application\DTOs\Tag\FilterTagIndexData;
 use App\Modules\Catalog\Domain\Entities\TagEntity;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
@@ -9,6 +10,9 @@ interface TagRepositoryInterface
 {
 
     public function paginate(int $perPage = 15): LengthAwarePaginator;
+
+    public function filterPaginate(FilterTagIndexData &$filter): LengthAwarePaginator;
+
     public function save(TagEntity $tag): TagEntity;
 
     public function existsSlug(string $slug, int $tagId): bool;

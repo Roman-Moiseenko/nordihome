@@ -18,6 +18,8 @@ class TagUpdateData extends Data
         public ?string $slug,
         #[Nullable, BooleanType]
         public bool $isMain,
+        #[Nullable, StringType]
+        public ?string $svg,
     )
     {}
 }

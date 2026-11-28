@@ -14,7 +14,7 @@
                 :route="route('admin.catalog.equivalent.products.attach', {id: equivalentId})"
                 class="ml-3"/>
         </div>
-        <TableRelation entity="equivalent" :id="equivalentId" />
+        <TableRelation entity="equivalent" :id="equivalentId" remove />
 
     </el-tab-pane>
 </template>

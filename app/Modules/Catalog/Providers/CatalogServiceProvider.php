@@ -51,6 +51,7 @@ use App\Modules\Catalog\Presentation\Console\Commands\LoadCommand;
 use App\Modules\Catalog\Presentation\Console\Commands\RemoveProductsWithoutImagesCommand;
 use App\Modules\Catalog\Presentation\Console\Commands\ResetPublishedCommand;
 use App\Modules\Catalog\Presentation\Console\Commands\SetSeriesCommand;
+use App\Modules\Catalog\Presentation\Console\Commands\SetTagIsMainCommand;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -259,6 +260,7 @@ class CatalogServiceProvider extends ServiceProvider
             RemoveProductsWithoutImagesCommand::class,
             ResetPublishedCommand::class,
             SetSeriesCommand::class,
+            SetTagIsMainCommand::class,
         ]);
     }
 

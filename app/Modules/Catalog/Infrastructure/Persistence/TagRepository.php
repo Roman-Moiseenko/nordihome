@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Infrastructure\Persistence;
 
+use App\Modules\Catalog\Application\DTOs\Tag\FilterTagIndexData;
 use App\Modules\Catalog\Domain\Entities\TagEntity;
 use App\Modules\Catalog\Domain\Interfaces\TagRepositoryInterface;
 use App\Modules\Catalog\Infrastructure\Models\Tag;
@@ -33,6 +34,7 @@ class TagRepository implements TagRepositoryInterface
         $model->name = $tag->name;
         $model->slug = $tag->slug->getValue();
         $model->is_main = $tag->isMain;
+        $model->svg = $tag->svg;
         $model->save();
 
         return $this->hydrate($model->fresh());
@@ -57,6 +59,27 @@ class TagRepository implements TagRepositoryInterface
             ->through(fn(Tag $model) => $this->hydrate($model));
     }
 
+    public function filterPaginate(FilterTagIndexData &$filter): LengthAwarePaginator
+    {
+        $query = Tag::orderBy('name');
+
+        $filter->count = 0;
+
+        if (!is_null($filter->name) && trim($filter->name) !== '') {
+            $name = trim($filter->name);
+            $query->where('name', 'like', "%{$name}%");
+            $filter->count++;
+        }
+
+        if ($filter->unassigned) {
+            $query->whereDoesntHave('products');
+            $filter->count++;
+        }
+
+        return $query->paginate($filter->perPage)
+            ->through(fn(Tag $model) => $this->hydrate($model));
+    }
+
     public function findByName(string $name): ?TagEntity
     {
         $model = Tag::where('name', $name)->first();
@@ -78,6 +101,7 @@ class TagRepository implements TagRepositoryInterface
         );
         $tag->id = $model->id;
         $tag->isMain = $model->is_main;
+        $tag->svg = $model->svg;
 
         return $tag;
     }

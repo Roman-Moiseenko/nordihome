@@ -107,10 +107,10 @@ class TagProductRepository implements TagProductRepositoryInterface
             ->delete();
     }
 
-    public function getProductIdsByTag(int $tagId, int $perPage = 15): LengthAwarePaginator
+    public function getProductIdsByTag(int $tagId, int $perPage = 15, int $page = 1): LengthAwarePaginator
     {
         return TagProduct::where('tag_id', $tagId)
             ->select('product_id')
-            ->paginate($perPage);
+            ->paginate($perPage, ['*'], 'page', $page);
     }
 }

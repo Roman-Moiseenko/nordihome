@@ -14,6 +14,7 @@ final class ContainerType
     public const string PROMOTION = 'promotion';
     public const string GROUP = 'group';
     public const string BRAND = 'brand';
+    public const string TAG = 'tag';
     private const array ALLOWED = [
         self::PAGE,
         self::POST,
@@ -22,6 +23,7 @@ final class ContainerType
         self::PROMOTION,
         self::GROUP,
         self::BRAND,
+        self::TAG,
         ];
 
     private string $value;

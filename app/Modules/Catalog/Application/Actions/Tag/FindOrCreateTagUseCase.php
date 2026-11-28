@@ -23,6 +23,7 @@ class FindOrCreateTagUseCase
                 name: $name,
                 slug: $slugVO,
             );
+            $tag->isMain = true;
             $tag = $this->repository->save($tag);
         }
 

@@ -406,3 +406,43 @@ CRUD-ресурсы:
   у Group в `Block/Info.vue` поля meta не редактируются.
 - Сохранение `Category` выполняется с `preserveState: false` (страница перезагружается с сервера), а
   `Group`/`Equivalent` — с `preserveState: true` + ручным обновлением эталона `initialInfo` в `onSuccess`.
+
+---
+
+## 11. Метки (Tag)
+
+Страницы меток: [`Tag/Index`](resources/js/Pages/Catalog/Tag/Index.vue:1) и [`Tag/Show`](resources/js/Pages/Catalog/Tag/Show.vue:1).
+
+### 11.1 Index
+
+- Кол-во товаров по метке передаётся в [`TagIndexData`](app/Modules/Catalog/Application/DTOs/Tag/TagIndexData.php:9) полем `quantity`,
+  считается в [`IndexTagQuery`](app/Modules/Catalog/Application/Actions/Tag/IndexTagQuery.php:23) через
+  `TagProductRepositoryInterface::countProductsByTagIds()`.
+- Фильтры — [`FilterTagIndexData`](app/Modules/Catalog/Application/DTOs/Tag/FilterTagIndexData.php:9):
+  `name` (LIKE по названию) и `unassigned` (метки без товаров, `whereDoesntHave('products')`).
+  Реализация фильтрации — [`TagRepository::filterPaginate()`](app/Modules/Catalog/Infrastructure/Persistence/TagRepository.php:61).
+- Переход в карточку — клик по строке таблицы (`@row-click`), а не отдельная кнопка.
+
+### 11.2 Show
+
+Собирается в [`TagController::show()`](app/Modules/Catalog/Presentation/Http/Controllers/Web/TagController.php:52):
+`TagViewData` + контент-блоки через `ListContentBlockByContainerUseCase` с `ContainerType::TAG`.
+
+- [`Tag/Block/Info.vue`](resources/js/Pages/Catalog/Tag/Block/Info.vue:1) — форма `name`, `slug`, `isMain`, `svg`
+  (сохранение/отмена по паттерну `hasChanges`, метод `POST` на `admin.catalog.tag.update`).
+- Изображение — `PhotoDTO` с `model-type="catalog.tag"` (маппинг `catalog.tag` уже описан в
+  [`ModelTypeMapper`](app/Modules/Shared/Infrastructure/Mappers/ModelTypeMapper.php:26)).
+- [`Tag/Panels/Products.vue`](resources/js/Pages/Catalog/Tag/Panels/Products.vue:1) — `SearchAddProduct` +
+  `TableRelation` (добавление товаров к метке и «Exclude»). Backend —
+  [`TagProductController`](app/Modules/Catalog/Presentation/Http/Controllers/Web/TagProductController.php:1)
+  с маршрутами `tag.products` / `tag.products.attach` / `tag.exclude`.
+- [`Tag/Panels/Blocks.vue`](resources/js/Pages/Catalog/Tag/Panels/Blocks.vue:1) — `ContentBlockEditor` с
+  `container-type="tag"` (тип добавлен в [`ContainerType`](app/Modules/Content/Domain/ValueObjects/ContainerType.php:9)).
+
+### 11.3 Поле `svg` и команда
+
+- Поле `svg` (`text nullable`) добавляется миграцией
+  [`2026_11_28_200300_add_svg_to_tags_table.php`](app/Modules/Catalog/Database/Migrations/2026_11_28_200300_add_svg_to_tags_table.php:1),
+  маппится в [`TagEntity`](app/Modules/Catalog/Domain/Entities/TagEntity.php:28) → модель [`Tag`](app/Modules/Catalog/Infrastructure/Models/Tag.php:1) → [`TagRepository`](app/Modules/Catalog/Infrastructure/Persistence/TagRepository.php:1).
+- Команда `php artisan catalog:tags-set-main` — [`SetTagIsMainCommand`](app/Modules/Catalog/Presentation/Console/Commands/SetTagIsMainCommand.php:1),
+  ставит `is_main = true` всем меткам.

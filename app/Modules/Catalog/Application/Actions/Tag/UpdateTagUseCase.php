@@ -42,6 +42,9 @@ class UpdateTagUseCase
         if ($dto->isMain !== null) {
             $tag->isMain = $dto->isMain;
         }
+        if ($dto->svg !== null) {
+            $tag->svg = $dto->svg;
+        }
 
         return $this->repository->save($tag);
     }

@@ -19,6 +19,7 @@ use App\Modules\Catalog\Presentation\Http\Controllers\Web\RoomProductController;
 use App\Modules\Catalog\Presentation\Http\Controllers\Web\SeriesController;
 use App\Modules\Catalog\Presentation\Http\Controllers\Web\SizeGridController;
 use App\Modules\Catalog\Presentation\Http\Controllers\Web\TagController;
+use App\Modules\Catalog\Presentation\Http\Controllers\Web\TagProductController;
 use Illuminate\Support\Facades\Route;
 
 Route::group([
@@ -108,6 +109,10 @@ Route::group([
         Route::post('/update/{id}', [TagController::class, 'update'])->name('update');
         Route::delete('/destroy/{id}', [TagController::class, 'destroy'])->name('destroy');
 
+        // Связь Tag → Products (через pivot)
+        Route::get('/{id}/products', [TagProductController::class, 'tagProducts'])->name('products');
+        Route::post('/{id}/products/attach', [TagProductController::class, 'attachTagProducts'])->name('products.attach');
+        Route::delete('/{id}/exclude/{productId}', [TagProductController::class, 'exclude'])->name('exclude');
     });
     //EQUIVALENT
     Route::group([
@@ -119,6 +124,7 @@ Route::group([
         Route::post('/{id}/products/sync', [EquivalentController::class, 'assignProducts'])->name('products.sync');
         Route::post('/{id}/products/attach', [EquivalentController::class, 'attachProducts'])->name('products.attach');
         Route::delete('/{id}/products/detach', [EquivalentController::class, 'detachProducts'])->name('products.detach');
+        Route::delete('/{id}/exclude/{productId}', [EquivalentController::class, 'exclude'])->name('exclude');
     });
     //Группа товаров
     Route::group([
@@ -133,6 +139,7 @@ Route::group([
         Route::post('/{id}/products/sync', [GroupProductController::class, 'assignGroupProducts'])->name('products.sync');
         Route::post('/{id}/products/attach', [GroupProductController::class, 'attachGroupProducts'])->name('products.attach');
         Route::delete('/{id}/products/detach', [GroupProductController::class, 'detachGroupProducts'])->name('products.detach');
+        Route::delete('/{id}/exclude/{productId}', [GroupProductController::class, 'exclude'])->name('exclude');
     });
     //Серия товаров
     Route::group([

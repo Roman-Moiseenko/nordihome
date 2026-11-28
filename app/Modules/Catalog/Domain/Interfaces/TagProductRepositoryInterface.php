@@ -24,5 +24,5 @@ interface TagProductRepositoryInterface
     public function detachProducts(int $tagId, array $productIds): void;
     public function detachTags(int $productId, array $tagIds): void;
 
-    public function getProductIdsByTag(int $tagId, int $perPage = 15): LengthAwarePaginator;
+    public function getProductIdsByTag(int $tagId, int $perPage = 15, int $page = 1): LengthAwarePaginator;
 }

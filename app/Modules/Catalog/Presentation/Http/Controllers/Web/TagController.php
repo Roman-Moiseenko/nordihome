@@ -10,9 +10,13 @@ use App\Modules\Catalog\Application\Actions\Tag\ListTagsQuery;
 use App\Modules\Catalog\Application\Actions\Tag\RemoveTagUseCase;
 use App\Modules\Catalog\Application\Actions\Tag\UpdateTagUseCase;
 use App\Modules\Catalog\Application\Actions\Tag\ViewTagUseCase;
+use App\Modules\Catalog\Application\DTOs\Tag\FilterTagIndexData;
 use App\Modules\Catalog\Application\DTOs\Tag\TagCreateData;
 use App\Modules\Catalog\Application\DTOs\Tag\TagUpdateData;
 use App\Modules\Catalog\Application\DTOs\Tag\TagViewData;
+use App\Modules\Content\Application\Actions\ContentBlock\ListContentBlockByContainerUseCase;
+use App\Modules\Content\Application\DTOs\ContentBlock\ContentBlockContainerData;
+use App\Modules\Content\Domain\ValueObjects\ContainerType;
 use App\Modules\Shared\Domain\Entities\UserPermission;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -30,23 +34,32 @@ class TagController extends Controller
         private readonly RemoveTagUseCase $removeTagUseCase,
         private readonly ViewTagUseCase   $viewTagUseCase,
         private readonly ListTagsQuery $listTagsQuery,
+        private readonly ListContentBlockByContainerUseCase $listContentBlockByContainerUseCase,
     )
     {
     }
 
     public function index(Request $request, UserPermission $userPermission): Response
     {
-        $data = $this->indexTagUseCase->execute($userPermission, $request->integer('size', 20));
+        $filterDto = FilterTagIndexData::validateAndCreate($request->all());
+        $data = $this->indexTagUseCase->execute($filterDto, $userPermission);
+
         return Inertia::render('Catalog/Tag/Index', [
             'tags' => $data,
+            'filters' => $filterDto,
         ]);
     }
     public function show(int $id, Request $request, UserPermission $userPermission): Response
     {
 
         $tagEntity = $this->viewTagUseCase->execute($id, $userPermission);
+
+        $dto = new ContentBlockContainerData($id, ContainerType::TAG);
+        $blocks = $this->listContentBlockByContainerUseCase->execute($dto);
+
         return Inertia::render('Catalog/Tag/Show', [
             'tag' => TagViewData::fromEntity($tagEntity),
+            'blocks' => $blocks,
         ]);
     }
 

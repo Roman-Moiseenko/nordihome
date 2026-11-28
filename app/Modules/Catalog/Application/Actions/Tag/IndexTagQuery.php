@@ -2,6 +2,7 @@
 
 namespace App\Modules\Catalog\Application\Actions\Tag;
 
+use App\Modules\Catalog\Application\DTOs\Tag\FilterTagIndexData;
 use App\Modules\Catalog\Application\DTOs\Tag\TagIndexData;
 use App\Modules\Catalog\Domain\Entities\TagEntity;
 use App\Modules\Catalog\Domain\Interfaces\TagProductRepositoryInterface;
@@ -19,12 +20,12 @@ readonly class IndexTagQuery
     {
     }
 
-    public function execute(UserPermission $userPermission, int $perPage = 20): LengthAwarePaginator
+    public function execute(FilterTagIndexData &$filter, UserPermission $userPermission): LengthAwarePaginator
     {
         if (!$userPermission->can('catalog.product.view')) throw new AccessDeniedException();
 
-        // 1. Получаем пагинированные сущности тегов
-        $paginator = $this->tagRepository->paginate($perPage);
+        // 1. Получаем пагинированные сущности тегов с учётом фильтров
+        $paginator = $this->tagRepository->filterPaginate($filter);
 
         // 2. Собираем массив ID тегов из текущей страницы
         $tagIds = $paginator->getCollection()->map(fn(TagEntity $tag) => $tag->id)->toArray();

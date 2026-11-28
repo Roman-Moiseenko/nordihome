@@ -21,13 +21,14 @@ readonly class CreateTagUseCase
         if (!$userPermission->can('catalog.product.create')) throw new AccessDeniedException();
         $slug = new Slug($dto->slug ?: $dto->name);
         // Если slug занят, добавляем суффикс
-        if ($this->repository->existsSlug((string)$slug)) $slug = new Slug((string)$slug . '-' . uniqid());
+        if ($this->repository->existsSlug((string)$slug, 0)) $slug = new Slug((string)$slug . '-' . uniqid());
 
         $tag = new TagEntity(
             name: $dto->name,
             slug: $slug,
         );
         $tag->isMain = $dto->isMain ?? false;
+        $tag->svg = $dto->svg;
 
         return $this->repository->save($tag);
 

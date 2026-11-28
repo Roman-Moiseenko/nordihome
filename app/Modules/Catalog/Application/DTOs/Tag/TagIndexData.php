@@ -11,20 +11,20 @@ class TagIndexData
         public string $name,
         public string $slug,
         public bool $isMain,
-        public int $count
+        public int $quantity
     )
     {
 
     }
 
-    public static function fromEntity(TagEntity $tag, int $count): TagIndexData
+    public static function fromEntity(TagEntity $tag, int $quantity): TagIndexData
     {
         return new self(
             $tag->id,
             $tag->name,
             $tag->slug,
             $tag->isMain,
-            $count
+            $quantity
         );
     }
 }

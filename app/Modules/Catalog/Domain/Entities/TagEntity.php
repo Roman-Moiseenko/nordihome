@@ -25,6 +25,11 @@ class TagEntity
         set => $this->isMain = $value;
     }
 
+    public ?string $svg = null {
+        get => $this->svg;
+        set => $this->svg = $value;
+    }
+
     public function __construct(
         string $name,
         Slug $slug,

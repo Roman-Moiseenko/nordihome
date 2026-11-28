@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Modules\Catalog\Tests\Unit\Application\Actions\Tag;
 
 use App\Modules\Catalog\Application\Actions\Tag\IndexTagQuery;
+use App\Modules\Catalog\Application\DTOs\Tag\FilterTagIndexData;
 use App\Modules\Catalog\Application\DTOs\Tag\TagIndexData;
 use App\Modules\Catalog\Domain\Entities\TagEntity;
 use App\Modules\Catalog\Domain\Interfaces\TagProductRepositoryInterface;
@@ -56,24 +57,26 @@ class IndexTagUseCaseTest extends TestCase
         $tag = new TagEntity('Скидка', new Slug('Скидка'));
         $tag->id = 3;
 
+        $filter = new FilterTagIndexData();
         $paginator = new LengthAwarePaginator(new Collection([$tag]), 1, 20, 1);
 
-        $this->tagRepository->shouldReceive('paginate')->with(20)->once()->andReturn($paginator);
+        $this->tagRepository->shouldReceive('filterPaginate')->with($filter)->once()->andReturn($paginator);
         $this->tagProductRepository->shouldReceive('countProductsByTagIds')->with([3])->once()->andReturn([3 => 5]);
 
-        $result = $this->useCase->execute($this->mockUserPermission(view: true), 20);
+        $result = $this->useCase->execute($filter, $this->mockUserPermission(view: true));
 
         $this->assertInstanceOf(TagIndexData::class, $result->getCollection()->first());
         $this->assertSame(3, $result->getCollection()->first()->id);
-        $this->assertSame(5, $result->getCollection()->first()->count);
+        $this->assertSame(5, $result->getCollection()->first()->quantity);
     }
 
     #[Test]
     public function it_throws_access_denied_when_missing_permission(): void
     {
-        $this->tagRepository->shouldNotReceive('paginate');
+        $this->tagRepository->shouldNotReceive('filterPaginate');
 
+        $filter = new FilterTagIndexData();
         $this->expectException(AccessDeniedException::class);
-        $this->useCase->execute($this->mockUserPermission(view: false), 20);
+        $this->useCase->execute($filter, $this->mockUserPermission(view: false));
     }
 }
