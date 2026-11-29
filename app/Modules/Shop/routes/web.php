@@ -12,6 +12,7 @@ use App\Modules\Shop\Presentation\Http\Controllers\Web\PostController;
 use App\Modules\Shop\Presentation\Http\Controllers\Web\ProductController;
 use App\Modules\Shop\Presentation\Http\Controllers\Web\PromotionController;
 use App\Modules\Shop\Presentation\Http\Controllers\Web\RoomController;
+use App\Modules\Shop\Presentation\Http\Controllers\Web\TagController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -79,6 +80,7 @@ Route::group(
         Route::get('/promotion/{slug}', [PromotionController::class, 'view'])->name('promotion.view');
         Route::get('/brand/{slug}', [BrandController::class, 'view'])->name('brand.view');
         Route::get('/group/{slug}', [GroupController::class, 'view'])->name('group.view');
+        Route::get('/tag/{slug}', [TagController::class, 'view'])->name('tag.view');
 
         //CHECKOUT
         Route::group([

@@ -7,6 +7,7 @@ use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Group;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Catalog\Infrastructure\Models\Room;
+use App\Modules\Catalog\Infrastructure\Models\Tag;
 use App\Modules\Discount\Infrastructure\Models\Promotion;
 use App\Modules\Parser\Infrastructure\Models\ParserCategory;
 use App\Modules\Parser\Infrastructure\Models\ParserProduct;
@@ -33,6 +34,7 @@ class MetaTemplate extends Model
         Group::class => 'Группа товаров',
         Promotion::class => 'Акция',
         Room::class => 'Комнаты',
+        Tag::class => 'Метки',
     ];
 
     protected $fillable = [

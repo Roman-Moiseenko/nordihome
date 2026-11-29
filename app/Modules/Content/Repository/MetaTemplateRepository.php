@@ -8,6 +8,7 @@ use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Group;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Catalog\Infrastructure\Models\Room;
+use App\Modules\Catalog\Infrastructure\Models\Tag;
 use App\Modules\Content\Infrastructure\Models\MetaTemplate;
 use App\Modules\Content\Infrastructure\Models\Page;
 use App\Modules\Content\Infrastructure\Models\Post;
@@ -121,6 +122,11 @@ class MetaTemplateRepository
                 '{name}',
                 '{title}',
                 '{description}',
+            ];
+        }
+        if ($class == Tag::class) {
+            return [
+                '{name}',
             ];
         }
         return [];

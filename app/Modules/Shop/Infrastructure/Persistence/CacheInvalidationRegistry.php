@@ -62,6 +62,14 @@ class CacheInvalidationRegistry
         self::GROUP_FILTERS_ID,
     ];
 
+    //Метки (теги)
+    public const string TAG_PRODUCTS_ID = 'tag_products_{id}';
+    public const string TAG_FILTERS_ID = 'tag_filters_{id}';
+    private const array TAG_KEYS = [
+        self::TAG_PRODUCTS_ID,
+        self::TAG_FILTERS_ID,
+    ];
+
     //Фиды (выгрузки Google/Yandex) — зависят от товаров, категорий, комнат, групп и акций.
     //Теги не используем (не все драйверы кеша их поддерживают), поэтому инвалидация
     //делается через инкремент версии, которая входит в ключ выгрузки.
@@ -143,6 +151,15 @@ class CacheInvalidationRegistry
     {
         foreach (self::BRAND_KEYS as $key) {
             $resolvedKey = str_replace('{id}', $brandId, $key);
+            Cache::forget($resolvedKey);
+        }
+        $this->forgetFeeds();
+        $this->forgetSitemap();
+    }
+    public function forgetTag(int $tagId): void
+    {
+        foreach (self::TAG_KEYS as $key) {
+            $resolvedKey = str_replace('{id}', $tagId, $key);
             Cache::forget($resolvedKey);
         }
         $this->forgetFeeds();

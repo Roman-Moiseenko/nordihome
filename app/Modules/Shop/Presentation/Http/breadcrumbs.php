@@ -193,6 +193,17 @@ Breadcrumbs::for('shop.group.view', function (BreadcrumbTrail $trail, $slug) {
     $trail->push('Группа товаров ' . $group->name, route('shop.group.view', $slug));
 });
 
+Breadcrumbs::for('shop.tag.view', function (BreadcrumbTrail $trail, $slug) {
+
+    $tag = (new SlugRepository())->TagBySlug($slug);
+    $trail->parent('shop.category.index');
+    if (is_null($tag)) {
+        $trail->push('Метка не найдена');
+    } else {
+        $trail->push($tag->name, route('shop.tag.view', $slug));
+    }
+});
+
 Breadcrumbs::for('errors.404', function (BreadcrumbTrail $trail) {
     $trail->parent('shop.home');
     $trail->push('Страница не найдена');

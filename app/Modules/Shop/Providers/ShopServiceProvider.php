@@ -7,6 +7,7 @@ use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Group;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Catalog\Infrastructure\Models\Room;
+use App\Modules\Catalog\Infrastructure\Models\Tag;
 use App\Modules\Content\Entity\Menu;
 use App\Modules\Content\Entity\MenuItem;
 use App\Modules\Content\Infrastructure\Models\Contact;
@@ -30,6 +31,7 @@ use App\Modules\Shop\Infrastructure\Observers\PostCacheObserver;
 use App\Modules\Shop\Infrastructure\Observers\ProductCacheObserver;
 use App\Modules\Shop\Infrastructure\Observers\PromotionProductCacheObserver;
 use App\Modules\Shop\Infrastructure\Observers\RoomCacheObserver;
+use App\Modules\Shop\Infrastructure\Observers\TagCacheObserver;
 use App\Modules\Shop\Infrastructure\Services\BreadcrumbService;
 use App\Modules\Shop\Presentation\Http\ViewComposers\CategoryComposer;
 use App\Modules\Shop\Presentation\Http\ViewComposers\ClientComposer;
@@ -125,6 +127,7 @@ class ShopServiceProvider extends ServiceProvider
 
         Category::observe(CategoryCacheObserver::class);
         Room::observe(RoomCacheObserver::class);
+        Tag::observe(TagCacheObserver::class);
         ParserCategory::observe(IkeaCategoryCacheObserver::class);
         Menu::observe(MenuCacheObserver::class);
         MenuItem::observe(MenuItemCacheObserver::class);

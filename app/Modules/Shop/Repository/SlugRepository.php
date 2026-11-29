@@ -8,6 +8,7 @@ use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Group;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Catalog\Infrastructure\Models\Room;
+use App\Modules\Catalog\Infrastructure\Models\Tag;
 use App\Modules\Content\Infrastructure\Models\Page;
 use App\Modules\Content\Infrastructure\Models\Post;
 use App\Modules\Content\Infrastructure\Models\PostCategory;
@@ -85,5 +86,10 @@ class SlugRepository
     public function BrandBySlug($slug)
     {
         return Brand::where('slug', $slug)->first();
+    }
+
+    public function TagBySlug($slug): ?Tag
+    {
+        return Tag::where('slug', $slug)->first();
     }
 }

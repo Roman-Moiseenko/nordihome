@@ -7,6 +7,7 @@ use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Group;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Catalog\Infrastructure\Models\Room;
+use App\Modules\Catalog\Infrastructure\Models\Tag;
 use App\Modules\Content\Application\Actions\CreateMetaTemplateUseCase;
 use App\Modules\Content\Application\DTOs\MetaTemplateCreateData;
 use App\Modules\Content\Infrastructure\Models\Page;
@@ -87,6 +88,11 @@ class MetaSeeder extends Seeder
         $dto = new MetaTemplateCreateData(
             class: ParserCategory::class,
             entity: 'parser.category',
+        );
+        $this->useCase->execute($dto);
+        $dto = new MetaTemplateCreateData(
+            class: Tag::class,
+            entity: 'catalog.tag',
         );
         $this->useCase->execute($dto);
     }
