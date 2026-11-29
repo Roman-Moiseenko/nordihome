@@ -137,7 +137,10 @@ readonly class TagPageQuery
         $meta = $this->seoAdapter->getSeo('catalog.tag', $mainInfo, $page);
 
         $meta->ogSiteName = $web->web_name;
-        $meta->canonical = route('shop.tag.view', $slug);
+        $meta->canonical = route('shop.tag.view', [
+            'slug' => $slug,
+            'page' => ((int) $page > 1) ? (int) $page : null,
+        ]);
         if (!is_null($mainInfo->image)) {
             $meta->addImage(OgImage::fromData($mainInfo->image));
         }

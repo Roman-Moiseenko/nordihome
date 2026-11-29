@@ -139,7 +139,10 @@ readonly class CategoryPageQuery
         //Мета-теги
         $meta = $this->seoAdapter->getSeo('catalog.category', $mainInfo, $page);
         $meta->ogSiteName = $web->web_name;
-        $meta->canonical = route('shop.category.view', $slug);
+        $meta->canonical = route('shop.category.view', [
+            'slug' => $slug,
+            'page' => ((int) $page > 1) ? (int) $page : null,
+        ]);
         if (!is_null($mainInfo->image)) $meta->addImage(OgImage::fromData($mainInfo->image));
 
 
