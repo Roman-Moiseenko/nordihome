@@ -127,6 +127,10 @@ window.$ = jQuery;
             formBuyClick.attr('method', 'post')
             formBuyClick.attr('action', '/order/create-click')
             formBuyClick.submit();
+            //Метрика, цель - в 1 клик
+            if (typeof ym === 'function' && window.METRIKA_ID) {
+                ym(window.METRIKA_ID, 'reachGoal', 'test_1_klik');
+            }
         });
 
     }
@@ -609,7 +613,6 @@ window.$ = jQuery;
             urlParams.delete('tags[]');
             tags.forEach(t => urlParams.append('tags[]', t));
 
-          //  urlParams.set('tag_id', $(this).data('tag-id'));
             window.location.search = urlParams.toString();
         });
 
@@ -629,9 +632,6 @@ window.$ = jQuery;
             window.location.search = urlParams;
         });
     }
-
-
-
 
     /** СТРАНИЦА ГЛАВНАЯ **/
     if (main.hasClass('home')) {

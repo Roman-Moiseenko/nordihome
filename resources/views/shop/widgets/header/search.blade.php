@@ -1,7 +1,10 @@
 <div class="presearch" data-route="{{ route('shop.product.search') }}">
     <div class="presearch-wrapper">
         <input id="pre-search" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
-               onblur="this.setAttribute('readonly','');">
+               onblur="this.setAttribute('readonly','');"
+               onclick="ym({{ $web->metrika }}, 'reachGoal', 'dgwt-wcas-search-input');"
+               {{-- Метрика, цель - поиск --}}
+        >
         <div class="presearch-suggest" style="display: none">
         </div>
         <div class="presearch-control fs-5 opacity-50">

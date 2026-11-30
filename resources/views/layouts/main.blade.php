@@ -30,6 +30,7 @@
 
     <script>
         window.dataLayer = window.dataLayer || [];
+        window.METRIKA_ID = {{ $web->metrika }};
         var fired = false;
         window.addEventListener('scroll', () => {
             if (fired === false) {
@@ -52,8 +53,6 @@
                         accurateTrackBounce: true,
                         ecommerce: "dataLayer"
                     });
-
-                    console.log('metrika', {{ $web->metrika }});
                     @endif
                     @if(!empty($web->google))
                         function gtag() {
@@ -75,7 +74,7 @@
             var s = d.createElement('script');
             s.id = 'supportScript';
             s.async = true;
-            var id = '453ea4fa212864b24ff726d422d110c6';
+            var id = '{{ $web->talkme }}';
             s.src = (!i ? 'https://lcab.talk-me.ru/support/support.js' : 'https://static.site-chat.me/support/support.int.js') + '?h=' + id;
             s.onerror = i ? undefined : function(){c(d,w,m,true)};
             w[m] = w[m] ? w[m] : function(){(w[m].q = w[m].q ? w[m].q : []).push(arguments);};

@@ -87,9 +87,29 @@ class Category extends Model
 
     public function products(): HasMany
     {
-        return $this->hasMany(Product::class, 'main_category_id', 'id');
+        $relation = $this->newHasMany(Product::query(), $this, 'main_category_id', 'id');
+
+        // Для КАЖДОЙ категории: товары, чья категория вложена в неё (по _lft/_rgt)
+        $relation->whereIn(
+            'products.main_category_id',
+            function ($q) {
+                $q->from('categories as c')
+                    ->select('c.id')
+                    ->whereColumn('c._lft', '>=', 'categories._lft')
+                    ->whereColumn('c._rgt', '<=', 'categories._rgt');
+            }
+        );
+
+        return $relation;
     }
 
+
+/*
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class, 'main_category_id', 'id');
+    }
+*/
     public function allProducts(int $pagination = null)
     {
 
