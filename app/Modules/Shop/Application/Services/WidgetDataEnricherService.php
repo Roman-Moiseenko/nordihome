@@ -10,6 +10,7 @@ use App\Modules\Content\Domain\Interfaces\WidgetRepositoryInterface;
 use App\Modules\Content\Domain\ValueObjects\ProductGroupType;
 use App\Modules\Shop\Application\DTOs\Elements\WidgetPageData;
 use App\Modules\Shop\Infrastructure\Persistence\Query\ProductIndexQueryRepository;
+use Illuminate\Contracts\Queue\EntityNotFoundException;
 
 /**
  * Обогащает WidgetPageData:
@@ -112,12 +113,16 @@ final readonly class WidgetDataEnricherService
         }
 
         $limit = max(0, (int) ($group['limit'] ?? 0));
+        try {
 
-        $products = $entity->products()
-            ->where('products.published', true)
-            ->when($limit > 0, fn ($query) => $query->limit($limit))
-            ->get();
 
+            $products = $entity->products()
+                ->where('products.published', true)
+                ->when($limit > 0, fn($query) => $query->limit($limit))
+                ->get();
+        } catch (\Throwable $e) {
+            dd($e->getMessage());
+        }
         $ids = $products->pluck('id')->map(fn ($id) => (int) $id)->all();
         if (empty($ids)) {
             return [];

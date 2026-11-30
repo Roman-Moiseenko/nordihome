@@ -89,14 +89,23 @@ class Category extends Model
     {
         $relation = $this->newHasMany(Product::query(), $this, 'main_category_id', 'id');
 
-        // Для КАЖДОЙ категории: товары, чья категория вложена в неё (по _lft/_rgt)
+        // newHasMany автоматически добавляет условие products.main_category_id = $this->id,
+        // но для категории нужны товары всех вложенных категорий (по _lft/_rgt),
+        // поэтому сбрасываем базовое условие вместе с его binding и фильтруем по поддереву.
+        $baseQuery = $relation->getQuery()->getQuery();
+        $baseQuery->wheres = [];
+        $baseQuery->bindings['where'] = [];
+
+        $lft = $this->_lft;
+        $rgt = $this->_rgt;
+
         $relation->whereIn(
             'products.main_category_id',
-            function ($q) {
+            function ($q) use ($lft, $rgt) {
                 $q->from('categories as c')
                     ->select('c.id')
-                    ->whereColumn('c._lft', '>=', 'categories._lft')
-                    ->whereColumn('c._rgt', '<=', 'categories._rgt');
+                    ->where('c._lft', '>=', $lft)
+                    ->where('c._rgt', '<=', $rgt);
             }
         );
 

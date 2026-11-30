@@ -28,7 +28,7 @@ readonly class PostIndexQuery
     public function execute(string $slug, array $params): PostIndexPageData
     {
         $web = $this->webSettingsUseCase->execute();
-        $perPage = 20;
+        $perPage = 10;
         $page = (int)($params['page'] ?? 1);
 
         //1. Находим категорию постов
