@@ -69,10 +69,14 @@ class FeedExportQueryRepository
      */
     public function computeAllPublished(): array
     {
+        set_time_limit(0);
         $info = $this->getInfo();
 
-        $products = $this->productsToArray($this->getPublishedProductIds());
+        $ids = $this->getPublishedProductIds();
+       // dd($ids);
+        $products = $this->productsToArray($ids);
 
+     //   dd($products);
         $categoryIds = array_values(array_unique(array_filter(array_map(
             static fn (FeedProductData $product) => $product->category,
             $products,

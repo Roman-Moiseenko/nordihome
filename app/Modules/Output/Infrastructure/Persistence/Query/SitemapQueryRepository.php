@@ -7,6 +7,7 @@ namespace App\Modules\Output\Infrastructure\Persistence\Query;
 use App\Modules\Catalog\Infrastructure\Models\Category;
 use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Catalog\Infrastructure\Models\Room;
+use App\Modules\Catalog\Infrastructure\Models\Tag;
 use App\Modules\Content\Infrastructure\Models\Page;
 use App\Modules\Content\Infrastructure\Models\Post;
 use App\Modules\Discount\Infrastructure\Models\Promotion;
@@ -47,6 +48,7 @@ class SitemapQueryRepository
             $this->posts(),
             $this->staticPages(),
             $this->promotions(),
+            $this->tags(),
         );
     }
 
@@ -151,5 +153,19 @@ class SitemapQueryRepository
                 'changefreq' => 'weekly',
             ];
         }, Promotion::where('status', 'started')->getModels());
+    }
+
+    /**
+     * @return array<int, array{url: string, date: string, changefreq: string}>
+     */
+    private function tags(): array
+    {
+        return array_map(static function (Tag $tag) {
+            return [
+                'url' => route('shop.tag.view', $tag->slug),
+                'date' => now()->format('c'),
+                'changefreq' => 'weekly',
+            ];
+        }, Tag::where('is_main', true)->getModels());
     }
 }
