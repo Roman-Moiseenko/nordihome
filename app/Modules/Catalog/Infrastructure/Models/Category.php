@@ -89,23 +89,40 @@ class Category extends Model
     {
         $relation = $this->newHasMany(Product::query(), $this, 'main_category_id', 'id');
 
-        // newHasMany автоматически добавляет условие products.main_category_id = $this->id,
-        // но для категории нужны товары всех вложенных категорий (по _lft/_rgt),
-        // поэтому сбрасываем базовое условие вместе с его binding и фильтруем по поддереву.
-        $baseQuery = $relation->getQuery()->getQuery();
-        $baseQuery->wheres = [];
-        $baseQuery->bindings['where'] = [];
+        // Прямой вызов ($category->products(), например из виджетов):
+        // внешняя таблица — products, поэтому коррелировать подзапрос с
+        // таблицей categories нельзя. Фильтруем по конкретному поддереву
+        // через значения _lft/_rgt текущей категории.
+        if ($this->_lft !== null && $this->_rgt !== null) {
+            // Убираем автоматическое условие products.main_category_id = $this->id
+            // вместе с его binding, чтобы выборка не сужалась до самой категории,
+            // а включала товары всех вложенных категорий.
+            $baseQuery = $relation->getQuery()->getQuery();
+            $baseQuery->wheres = [];
+            $baseQuery->bindings['where'] = [];
 
-        $lft = $this->_lft;
-        $rgt = $this->_rgt;
+            $relation->whereIn(
+                'products.main_category_id',
+                function ($q) {
+                    $q->from('categories as c')
+                        ->select('c.id')
+                        ->where('c._lft', '>=', $this->_lft)
+                        ->where('c._rgt', '<=', $this->_rgt);
+                }
+            );
 
+            return $relation;
+        }
+
+        // Контекст has()/whereHas() (например, sitemap): внешняя таблица —
+        // categories, поэтому коррелируем подзапрос с ней по колонкам.
         $relation->whereIn(
             'products.main_category_id',
-            function ($q) use ($lft, $rgt) {
+            function ($q) {
                 $q->from('categories as c')
                     ->select('c.id')
-                    ->where('c._lft', '>=', $lft)
-                    ->where('c._rgt', '<=', $rgt);
+                    ->whereColumn('c._lft', '>=', 'categories._lft')
+                    ->whereColumn('c._rgt', '<=', 'categories._rgt');
             }
         );
 

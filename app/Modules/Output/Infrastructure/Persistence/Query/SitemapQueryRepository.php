@@ -76,14 +76,16 @@ class SitemapQueryRepository
      */
     private function categories(): array
     {
+       // return [];
         // Исключаем пустые категории.
-        return array_map(static function (Category $category) {
+       return array_map(static function (Category $category) {
             return [
                 'url' => route('shop.category.view', $category->slug),
                 'date' => now()->format('c'),
                 'changefreq' => 'weekly',
             ];
         }, Category::has('products')->where('published', true)->getModels());
+
     }
 
     /**
