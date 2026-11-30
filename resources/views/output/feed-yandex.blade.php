@@ -37,6 +37,9 @@
                     <pickup>{{ $product->pickup ? 'true' : 'false' }}</pickup>
                     <delivery>{{ $product->delivery ? 'true' : 'false' }}</delivery>
                     <categoryId>{{ $product->category }}</categoryId>
+                    @foreach($product->params as $param)
+                    <param name="{{ $param->name }}">{{ $param->value }}</param>
+                    @endforeach
                 </offer>
             @endforeach
         </offers>

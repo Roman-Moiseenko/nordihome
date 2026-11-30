@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Output\Presentation\Http\Controllers\Web\AnyQueryController;
 use App\Modules\Output\Presentation\Http\Controllers\Web\ECommerceController;
 use App\Modules\Output\Presentation\Http\Controllers\Web\FeedXMLController;
 use App\Modules\Output\Presentation\Http\Controllers\Admin\FeedController;
@@ -10,6 +11,8 @@ Route::get('/feed/{feed}/feed-google.xml', [FeedXMLController::class, 'google'])
 Route::get('/feed/{feed}/feed-yandex.yml', [FeedXMLController::class, 'yandex'])->name('yandex');
 Route::get('/sitemap.xml', [SitemapXmlController::class, 'index'])->name('sitemap');
 Route::post('/e-commerce/', [ECommerceController::class, 'e_commerce'])->name('e-commerce');
+
+Route::get('/any-query/feed.yml', [AnyQueryController::class, 'index'])->name('any-query');
 
 Route::group([
     'middleware' => 'role:admin|staff',
@@ -28,4 +31,5 @@ Route::group([
         Route::post('/', [FeedController::class, 'store'])->name('store');
         Route::delete('/{feed}', [FeedController::class, 'destroy'])->name('destroy');
     });
+
 });
