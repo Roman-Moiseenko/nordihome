@@ -75,6 +75,7 @@ class CacheInvalidationRegistry
     //делается через инкремент версии, которая входит в ключ выгрузки.
     public const string FEED_VERSION = 'feed_version';
     public const string FEED_EXPORT = 'feed_export_{id}_v{version}';
+    public const string FEED_EXPORT_ALL = 'feed_export_all_v{version}';
 
 
     //Карта сайта (sitemap.xml) — зависит от товаров, категорий, комнат,

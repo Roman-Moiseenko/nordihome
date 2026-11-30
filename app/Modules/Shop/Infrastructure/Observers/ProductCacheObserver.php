@@ -14,10 +14,12 @@ readonly class ProductCacheObserver
     public function saved(Product $product): void
     {
         $this->registry->forgetSitemap();
+        $this->registry->forgetFeeds();
     }
 
     public function deleted(Product $product): void
     {
         $this->registry->forgetSitemap();
+        $this->registry->forgetFeeds();
     }
 }
