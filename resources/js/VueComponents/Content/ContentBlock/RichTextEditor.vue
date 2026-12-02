@@ -89,7 +89,7 @@ const allowedAttributes: Record<string, string[]> = {
     audio: ['src', 'controls'],
     source: ['src', 'type'],
     iframe: ['src', 'width', 'height', 'allow', 'allowfullscreen', 'title'],
-    svg: ['viewBox', 'xmlns', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin'],
+    svg: ['viewbox', 'preserveaspectratio', 'xmlns', 'width', 'height', 'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-dasharray', 'stroke-dashoffset', 'stroke-miterlimit', 'fill-rule', 'clip-rule', 'opacity', 'transform', 'vector-effect'],
     path: ['d', 'fill', 'stroke', 'stroke-width'],
     g: ['fill', 'stroke', 'stroke-width'],
     circle: ['cx', 'cy', 'r', 'fill', 'stroke', 'stroke-width'],
