@@ -56,7 +56,8 @@ p {margin-top: 1rem;margin-bottom: 1rem;}
 ul li, ol li {list-style-position: inside;}
 .home h2 {margin:25px 0;}
 .t-color_orange {color:$orange;}
-.t-color_white {color:white;}
+.t-color_white {color:$white;}
+.t-color_black {color:$black;}
 .t-color_dark-gray {color: $dark-gray;}
 .t-color_sert-red {color: $sert-red;}
 .t-color_dark-red {color: $dark-red;}
@@ -177,6 +178,63 @@ ul li, ol li {list-style-position: inside;}
     border: 1px solid #B9B9B9;
     padding: 8px 12px;
 }
+.article-ng-item {
+    display: flex;
+    flex-wrap: wrap;
+    border:1px solid #F5E2CF;
+    border-radius:12px;
+    align-items: center;
+    margin-bottom:20px;
+}
+.article-ng-item .one {
+    width:196px;
+}
+.article-ng-item .two {
+    width: calc(100% - 200px);
+    padding: 0 10px;
+    font-size: 17px;
+}
+.article-block-shark-ng .text a {color:white;}
+.article-block-shark-ng {
+    padding:30px;
+    position: relative;
+    margin-top: 60px;
+    height:450px;
+}
+.article-block-shark-ng:before {
+    background: url(/images/article/article-oymechayut-ng85.png) no-repeat left top / 100%;
+    content: "";
+    position: absolute;
+    top: -50px;
+    right: 0;
+    bottom: 0;
+    z-index: 98;
+    width: 478px;
+}
+.article-block-shark-ng-item {max-width:538px;}
+.article-reviews_header {
+    min-height:102px;
+    background:url(/images/article/article-modulnye-kuhni62.svg) no-repeat top 0px right 10px / 50px, $blue;
+    border-radius: 12px 12px 0 0;
+    padding: 15px 50px 15px 15px;
+    color: white;
+    font-weight: 600;
+}
+.article-reviews_body {
+    padding:15px;
+    font-size:16px;
+}
+.article-reviews_text {
+    font-style: italic;
+    min-height:432px;
+}
+.article-reviews_link {
+    text-align:center;
+    border-top:1px solid #C2C1C1;
+    margin-top: 20px;
+    padding-top: 10px;
+}
+.article-reviews_link a {color: #C2C1C1;}
 img {
     max-width: 100%;
     height: auto;
@@ -553,6 +611,8 @@ a[href^="tel:"] {
     }
     .main-catalog-mini .c-mini-item {}
     .d-none_990 {display:none;}
+    .article-block-shark-ng:before {width: 360px; top: 73px; width: 360px;}
+    .article-block-shark-ng-item {max-width: 400px;}
 
 }
 @media (max-width: 768px) {
@@ -562,6 +622,13 @@ a[href^="tel:"] {
     .p-t_50 {padding-top: 30px;}
     .p-block_50 {padding: 20px;}
     .article-ng26-img div .text {margin: 3px 0;font-size: 13px;}
+    .article-ng-item {flex-direction: column; padding: 10px;}
+    .article-ng-item .two {width: 100%; padding: 0;margin-top: 10px;text-align: center;}
+    .article-block-shark-ng:before {display:none;}
+    .article-block-shark-ng-item {max-width: 100%;}
+    .article-block-shark-ng {margin-top: 0; height: auto;}
+    .article-block-shark-ng-item h3 {margin-top:0;}
+    .article-reviews_text, .article-reviews_header {min-height:auto;}
 }
 @media (max-width: 576px) {
     .main-slider-sale .main-slider .sl-text .heading-border {font-size: 24px;}

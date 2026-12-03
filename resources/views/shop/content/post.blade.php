@@ -23,13 +23,13 @@
     @endforeach
 
     @if(!empty($pageData->post->authorName))
-        <div>
-            <p>
-                Автор статьи: <a href="{{ $pageData->post->authorUrl }}">{{ $pageData->post->authorName }}</a>
-            </p>
-            <p>
-                Дата публикации: {{ date('Y-m-d', strtotime($pageData->post->publishedAt)) }}
-            </p>
+        <div class="link-blue t-a_right f-z_16 m-t_30">
+            <div class="m-b_5">
+                <b>Автор статьи:</b> <a href="{{ $pageData->post->authorUrl }}">{{ $pageData->post->authorName }}</a>
+            </div>
+            <div>
+                <b>Дата публикации:</b> {{ date('Y-m-d', strtotime($pageData->post->publishedAt)) }}
+            </div>
         </div>
     @endif
 
@@ -60,22 +60,30 @@
             <div id="post" class="feedback-form" not-hide="">
                 <input type="hidden" name="form" value="Записи блога. Остались вопросы"/>
                 <div class="row">
-                    <div class="col-md-6 col-lg-2">
+                    <div class="col-md-6 col-lg-4">
                         <label>
                             <input name="name" type="text" required placeholder="Имя и Фамилия*">
                         </label>
                     </div>
-                    <div class="col-md-6 col-lg-3">
+                    <div class="col-md-6 col-lg-4">
                         <label>
                             <input name="phone" type="tel" required placeholder="Ваш телефон*">
                         </label>
                     </div>
-                    <div class="col-md-9 col-lg-5">
+                    <div class="col-md-6 col-lg-4">
+                        <label>
+                            <input name="telegram" class="width_100" placeholder="Ник в Телеграм: @username">
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <label class="fos-sert-lable-gray f-z_13">Выберите удобный способ для связи с Вами <select class="width_100"><option value="">—Выберите вариант—</option><option value="Позвонить по телефону">Позвонить по телефону</option><option value="Написать в Телеграм">Написать в Телеграм</option><option value="Написать в Макс">Написать в Макс</option></select></label>
+                    </div>
+                    <div class="col-md-9 col-lg-8">
                         <label>
                             <textarea placeholder="Опишите Ваш вопрос или оставьте это поле пустым"></textarea>
                         </label>
                     </div>
-                    <div class="col-md-3 col-lg-2">
+                    <div class="col-md-3 col-lg-4">
                         <label><button class="btn btn-black" type="button">ОТПРАВИТЬ</button></label>
                     </div>
                     <div class="col-12">
