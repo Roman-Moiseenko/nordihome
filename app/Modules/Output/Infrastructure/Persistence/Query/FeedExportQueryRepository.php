@@ -5,18 +5,18 @@ declare(strict_types=1);
 namespace App\Modules\Output\Infrastructure\Persistence\Query;
 
 use App\Modules\Accounting\Domain\Interfaces\TraderRepositoryInterface;
-use App\Modules\Accounting\Infrastructure\Models\Trader;
+use App\Modules\Accounting\Domain\ValueObjects\PriceType;
 use App\Modules\Catalog\Domain\ValueObjects\AttributeName;
 use App\Modules\Catalog\Domain\ValueObjects\AttributeType;
 use App\Modules\Catalog\Infrastructure\Models\Category;
+use App\Modules\Discount\Domain\ValueObjects\PromotionStatus;
 use App\Modules\Output\Application\DTOs\Feed\FeedCategoryData;
 use App\Modules\Output\Application\DTOs\Feed\FeedInfoData;
 use App\Modules\Output\Application\DTOs\Feed\FeedProductData;
 use App\Modules\Output\Application\DTOs\Feed\FeedProductParamData;
 use App\Modules\Output\Domain\Entities\FeedEntity;
-use App\Modules\Shared\Application\Actions\GetGalleryThumbUseCase;
-use App\Modules\Shop\Application\DTOs\ClientContext;
-use App\Modules\Shop\Infrastructure\Persistence\Query\ProductIndexQueryRepository;
+use App\Modules\Shared\Domain\ValueObjects\PhotoType;
+use App\Modules\Shared\Infrastructure\Services\PhotoService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -25,17 +25,15 @@ use Illuminate\Support\Facades\DB;
  *
  * Собирает товары из всех связанных с фидом сущностей (товары, теги,
  * категории, комнаты, группы, акции) с минимизацией N+1 и кеширует
- * результат на сутки. Модель Product здесь не используется — карточки
- * товаров загружаются через ProductIndexQueryRepository, а изображения
- * галереи — через GetGalleryThumbUseCase.
+ * результат на сутки. Карточки товаров, цены, акции и файлы галереи
+ * загружаются одним SQL-запросом.
  */
 class FeedExportQueryRepository
 {
     private const string PHOTO_MODEL_TYPE = 'catalog.product';
 
     public function __construct(
-        private readonly ProductIndexQueryRepository $productIndexQueryRepository,
-        private readonly GetGalleryThumbUseCase $galleryThumbUseCase,
+        private readonly PhotoService $photoService,
         private readonly TraderRepositoryInterface $traderRepository,
     ) {}
 
@@ -72,11 +70,7 @@ class FeedExportQueryRepository
         set_time_limit(0);
         $info = $this->getInfo();
 
-        $ids = $this->getPublishedProductIds();
-       // dd($ids);
-        $products = $this->productsToArray($ids);
-
-     //   dd($products);
+        $products = $this->productsToArray();
         $categoryIds = array_values(array_unique(array_filter(array_map(
             static fn (FeedProductData $product) => $product->category,
             $products,
@@ -87,19 +81,6 @@ class FeedExportQueryRepository
             'products' => $products,
             'categories' => $this->categoriesToArray($categoryIds),
         ];
-    }
-
-    /**
-     * @return int[]
-     */
-    private function getPublishedProductIds(): array
-    {
-        return DB::table('products')
-            ->where('published', true)
-            ->whereNull('deleted_at')
-            ->pluck('id')
-            ->map(static fn ($id) => (int) $id)
-            ->all();
     }
 
     /**
@@ -168,39 +149,31 @@ class FeedExportQueryRepository
     }
 
     /**
-     * @param int[] $ids
+     * @param int[]|null $ids Если null — берём все опубликованные товары.
      * @return FeedProductData[]
      */
-    private function productsToArray(array $ids, ?int $priceMin = null, ?int $priceMax = null): array
+    private function productsToArray(?array $ids = null, ?int $priceMin = null, ?int $priceMax = null): array
     {
-        if (empty($ids)) {
+        if ($ids !== null && empty($ids)) {
             return [];
         }
 
-        // Для фида используем розничные цены, поэтому ClientContext пустой (retail по умолчанию).
-        $cards = $this->productIndexQueryRepository->loadProductCards($ids, new ClientContext());
+        $rows = $this->loadFeedProducts($ids);
 
-        // Поля, которых нет в карточке товара: описание, основная категория и габариты.
-        $meta = DB::table('products')
-            ->whereIn('id', $ids)
-            ->whereNull('deleted_at')
-            ->select(['id', 'description', 'main_category_id', 'dimensions'])
-            ->get()
-            ->keyBy('id');
+        $rowIds = array_map(static fn (object $row) => (int) $row->id, $rows);
 
-        $attributeRows = $this->attributeRows($ids);
+        $attributeRows = $this->attributeRows($rowIds);
         $variantNames = $this->variantNames($attributeRows);
-        $roomNames = $this->roomNames($ids);
+        $roomNames = $this->roomNames($rowIds);
 
         $result = [];
-        foreach ($cards as $card) {
-            $id = (int) $card['id'];
-            $isSale = (bool) ($card['is_sale'] ?? true);
-            $regular = $isSale ? (float) ($card['price'] ?? 0) : 0.0;
-            $previous = $isSale ? (float) ($card['price_previous'] ?? 0) : 0.0;
+        foreach ($rows as $row) {
+            $id = (int) $row->id;
+            $isSale = !(bool) $row->not_sale;
+            $regular = $isSale ? (float) ($row->price ?? 0) : 0.0;
+            $previous = $isSale ? (float) ($row->price_previous ?? 0) : 0.0;
 
-            $promotion = $card['promotion'] ?? null;
-            $promoPrice = ($promotion['has'] ?? false) ? (float) ($promotion['price'] ?? 0) : 0.0;
+            $promoPrice = (float) ($row->promotion_price ?? 0);
 
             // При действующей акции цена по акции выводится как основная,
             // базовая цена уходит в oldprice.
@@ -214,26 +187,99 @@ class FeedExportQueryRepository
                 continue;
             }
 
-            $row = $meta->get($id);
-
             $result[] = new FeedProductData(
                 id: $id,
-                name: $card['name'],
-                description: $row?->description ?? '',
-                images: $this->galleryThumbUseCase->execute($id, self::PHOTO_MODEL_TYPE),
-                url: route('shop.product.view', $card['slug']),
+                name: $row->name,
+                description: $row->description ?? '',
+                images: $this->galleryUrls($id, $row->gallery_files ?? []),
+                url: route('shop.product.view', $row->slug),
                 price: $price,
                 preprice: $promoPrice > 0 ? $regular : $previous,
-                category: $row?->main_category_id !== null ? (int) $row?->main_category_id : null,
+                category: $row->main_category_id !== null ? (int) $row->main_category_id : null,
                 store: true,
                 pickup: true,
                 delivery: true,
-                code: $card['code'],
+                code: (string) $row->code,
                 params: $this->buildParams($id, $row, $attributeRows, $variantNames, $roomNames),
             );
         }
 
         return $result;
+    }
+
+    /**
+     * Загружает одной выборкой все данные товаров, необходимые для FeedProductData:
+     * карточку, розничную цену, предыдущую цену, цену активной акции и файлы галереи.
+     *
+     * @param int[]|null $ids Если null — берём все опубликованные товары.
+     * @return object[]
+     */
+    private function loadFeedProducts(?array $ids = null): array
+    {
+        $retail = PriceType::RETAIL;
+        $started = PromotionStatus::STARTED;
+        $gallery = PhotoType::GALLERY;
+
+        $query = DB::table('products')
+            ->leftJoin('photos as gallery_photo', function ($join) use ($gallery) {
+                $join->on('gallery_photo.imageable_id', '=', 'products.id')
+                    ->where('gallery_photo.model_type', '=', self::PHOTO_MODEL_TYPE)
+                    ->where('gallery_photo.type', '=', $gallery);
+            })
+            ->whereNull('products.deleted_at');
+
+        if ($ids !== null) {
+            $query->whereIn('products.id', $ids);
+        } else {
+            $query->where('products.published', true);
+        }
+
+        $rows = $query
+            ->select(
+                'products.id',
+                'products.name',
+                'products.slug',
+                'products.code',
+                'products.description',
+                'products.main_category_id',
+                'products.dimensions',
+                'products.not_sale',
+                'gallery_photo.file as gallery_file',
+                DB::raw("(SELECT pp.amount FROM product_prices pp WHERE pp.product_id = products.id AND pp.type = '{$retail}' ORDER BY pp.id DESC LIMIT 1) as price"),
+                DB::raw("(SELECT pp2.amount FROM product_prices pp2 WHERE pp2.product_id = products.id AND pp2.type = '{$retail}' AND pp2.id < (SELECT MAX(pp3.id) FROM product_prices pp3 WHERE pp3.product_id = products.id AND pp3.type = '{$retail}') ORDER BY pp2.id DESC LIMIT 1) as price_previous"),
+                DB::raw("(SELECT promotions_products.price FROM promotions_products JOIN promotions ON promotions.id = promotions_products.promotion_id WHERE promotions_products.product_id = products.id AND promotions.status = '{$started}' AND promotions.start_at <= NOW() AND (promotions.finish_at IS NULL OR promotions.finish_at >= NOW()) ORDER BY promotions_products.promotion_id DESC LIMIT 1) as promotion_price"),
+            )
+            ->orderBy('products.id')
+            ->orderBy('gallery_photo.sort')
+            ->get();
+
+        $result = [];
+        foreach ($rows as $row) {
+            $id = (int) $row->id;
+
+            if (!isset($result[$id])) {
+                $row->gallery_files = [];
+                $result[$id] = $row;
+            }
+
+            if ($row->gallery_file !== null && $row->gallery_file !== '') {
+                $result[$id]->gallery_files[] = $row->gallery_file;
+            }
+        }
+
+        return array_values($result);
+    }
+
+    /**
+     * @param string[] $files
+     * @return string[]
+     */
+    private function galleryUrls(int $id, array $files): array
+    {
+        return array_values(array_filter(array_map(
+            fn ($file) => $this->photoService->getUploadUrl(self::PHOTO_MODEL_TYPE, $id, (string) $file),
+            $files,
+        )));
     }
 
     /**
