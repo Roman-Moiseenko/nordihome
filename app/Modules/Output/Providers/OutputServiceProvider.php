@@ -2,9 +2,15 @@
 
 namespace App\Modules\Output\Providers;
 
+use App\Modules\Output\Application\Services\Feed\FeedGeneratorFactory;
+use App\Modules\Output\Application\Services\Feed\Generators\AnyQueryGenerator;
+use App\Modules\Output\Application\Services\Feed\Generators\GoogleMerchantGenerator;
+use App\Modules\Output\Application\Services\Feed\Generators\YandexMarketGenerator;
 use App\Modules\Output\Database\Seeders\OutputRoleSeeder;
 use App\Modules\Output\Domain\Interfaces\FeedRepositoryInterface;
+use App\Modules\Output\Domain\ValueObjects\FeedFormat;
 use App\Modules\Output\Infrastructure\Persistence\FeedRepository;
+use App\Modules\Output\Presentation\Console\Commands\RebuildFeedsCommand;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -90,6 +96,15 @@ class OutputServiceProvider extends ServiceProvider
             FeedRepositoryInterface::class,
             FeedRepository::class
         );
+
+        $this->app->singleton(FeedGeneratorFactory::class, function ($app) {
+            return new FeedGeneratorFactory([
+                FeedFormat::GOOGLE->value => $app->make(GoogleMerchantGenerator::class),
+                FeedFormat::YANDEX->value => $app->make(YandexMarketGenerator::class),
+                FeedFormat::YANDEX_MARKET->value => $app->make(YandexMarketGenerator::class),
+                FeedFormat::ANY_QUERY->value => $app->make(AnyQueryGenerator::class),
+            ]);
+        });
     }
 
     // =====================================================================
@@ -104,7 +119,8 @@ class OutputServiceProvider extends ServiceProvider
     protected function registerCommands()
     {
         $this->commands([
-            // Add command classes here
+            RebuildFeedsCommand::class,
+
         ]);
     }
 

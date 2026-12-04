@@ -35,12 +35,12 @@
                 @endforeach
             </div>
         @endif
-        <x-widget.numeric name="price" min-value="{{ $filters->price->min }}" max-value="{{ $filters->price->max }}"
-                          current-min="{{ isset($request['price']) ? $request['price'][0] : '' }}"
-                          current-max="{{ isset($request['price']) ? $request['price'][1] : '' }}"
-                          class="mt-3">
-            Цена
-        </x-widget.numeric>
+            <x-widget.numeric name="price" min-value="{{ $filters->minPrice }}" max-value="{{ $filters->maxPrice }}"
+                              current-min="{{ $request['price'][0] ?? '' }}"
+                              current-max="{{ $request['price'][1] ?? '' }}"
+                              class="mt-3">
+                Цена
+            </x-widget.numeric>
 
         <x-widget.check name="discount" class="mt-3" checked="{{ isset($request['discount']) }}">Акция</x-widget.check>
     </div>
@@ -54,13 +54,13 @@
                     <hr/>
                 @endif
                 @if($attribute->isNumeric)
-                    <x-widget.numeric name="a_{{ $attribute->id }}" min-value="{{ $attribute->min }}"
-                                      max-value="{{ $attribute->max }}"
-                                      current-min="{{ isset($request['a_' . $attribute->id]) ? $request['a_' . $attribute->id][0] : '' }}"
-                                      current-max="{{ isset($request['a_' . $attribute->id]) ? $request['a_' . $attribute->id][1] : '' }}"
-                                      class="mt-3">
-                        {{ $attribute->name }}
-                    </x-widget.numeric>
+                        <x-widget.numeric name="a_{{ $attribute->id }}" min-value="{{ $attribute->min }}"
+                                          max-value="{{ $attribute->max }}"
+                                          current-min="{{ $request['a_' . $attribute->id][0] ?? '' }}"
+                                          current-max="{{ $request['a_' . $attribute->id][1] ?? '' }}"
+                                          class="mt-3">
+                            {{ $attribute->name }}
+                        </x-widget.numeric>
                     <hr/>
                 @endif
                 @if($attribute->isVariant)

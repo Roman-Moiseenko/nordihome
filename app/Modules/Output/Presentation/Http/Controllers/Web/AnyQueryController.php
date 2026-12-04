@@ -26,4 +26,6 @@ class AnyQueryController extends Controller
         return response($content)->header('Content-Type', 'text/xml');
 
     }
+
+
 }

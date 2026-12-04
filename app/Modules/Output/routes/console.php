@@ -8,3 +8,6 @@
 
 
 
+// Ночное пересоздание всех фидов и yandex-market через очередь.
+Schedule::command('output:feeds-rebuild')
+    ->dailyAt('00:30');

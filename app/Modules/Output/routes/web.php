@@ -7,8 +7,10 @@ use App\Modules\Output\Presentation\Http\Controllers\Admin\FeedController;
 use App\Modules\Output\Presentation\Http\Controllers\Web\SitemapXmlController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/feed/any-query.yml', [FeedXMLController::class, 'anyQuery'])->name('any-query');
 Route::get('/feed/{feed}/feed-google.xml', [FeedXMLController::class, 'google'])->name('google');
 Route::get('/feed/{feed}/feed-yandex.yml', [FeedXMLController::class, 'yandex'])->name('yandex');
+
 Route::get('/sitemap.xml', [SitemapXmlController::class, 'index'])->name('sitemap');
 Route::post('/e-commerce/', [ECommerceController::class, 'e_commerce'])->name('e-commerce');
 

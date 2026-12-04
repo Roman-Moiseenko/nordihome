@@ -3,18 +3,17 @@
 namespace App\Modules\Output\Presentation\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
-use App\Modules\Output\Application\Queries\Feed\GetFeedForGoogleQuery;
-use App\Modules\Output\Application\Queries\Feed\GetFeedForYandexQuery;
-use App\Modules\Output\Domain\Interfaces\FeedRepositoryInterface;
+use App\Modules\Output\Application\Services\Feed\FeedFileBuilderService;
+use App\Modules\Output\Domain\ValueObjects\FeedFormat;
+use App\Modules\Output\Infrastructure\Jobs\BuildFeedFileJob;
 use App\Modules\Output\Infrastructure\Models\Feed;
-use Illuminate\Http\Response;
+use App\Modules\Shared\Domain\ValueObjects\QueueName;
+use Symfony\Component\HttpFoundation\Response;
 
 class FeedXMLController extends Controller
 {
     public function __construct(
-        private readonly FeedRepositoryInterface $feedRepository,
-        private readonly GetFeedForGoogleQuery $googleQuery,
-        private readonly GetFeedForYandexQuery $yandexQuery,
+        private readonly FeedFileBuilderService $feedBuilder,
     ) {}
 
     public function google(Feed $feed): Response
@@ -23,13 +22,7 @@ class FeedXMLController extends Controller
             abort(404);
         }
 
-        $data = $this->googleQuery->execute($this->feedRepository->getById($feed->id));
-        $date = now()->addDays(14)->format('Y-m-d\TH:i+0200');
-
-        $content = view('output.feed-google', compact('data', 'date'))->render();
-        ob_end_clean();
-
-        return response($content)->header('Content-Type', 'text/xml');
+        return $this->respond(FeedFormat::GOOGLE, $feed->id);
     }
 
     public function yandex(Feed $feed): Response
@@ -38,12 +31,39 @@ class FeedXMLController extends Controller
             abort(404);
         }
 
-        $data = $this->yandexQuery->execute($this->feedRepository->getById($feed->id));
-        $date = now()->format('Y-m-d\TH:i');
+        return $this->respond(FeedFormat::YANDEX, $feed->id);
+    }
 
-        $content = view('output.feed-yandex', compact('data', 'date'))->render();
-        ob_end_clean();
+    public function yandexMarket(): Response
+    {
+        return $this->respond(FeedFormat::YANDEX_MARKET);
+    }
 
-        return response($content)->header('Content-Type', 'text/xml');
+    public function anyQuery(): Response
+    {
+
+        return $this->respond(FeedFormat::ANY_QUERY);
+
+    }
+
+    /**
+     * Отдаёт готовый файл фида или запускает его генерацию через очередь.
+     */
+    private function respond(FeedFormat $format, ?int $feedId = null): Response
+    {
+
+        if ($this->feedBuilder->exists($format, $feedId)) {
+            return response()->stream(
+                fn () => $this->feedBuilder->stream($format, $feedId),
+                200,
+                ['Content-Type' => 'text/xml'],
+            );
+        }
+
+        BuildFeedFileJob::dispatch($feedId, $format)->onQueue(QueueName::FEED);
+
+        return response('Фид формируется. Повторите запрос через несколько секунд.', 202)
+            ->header('Content-Type', 'text/plain; charset=utf-8')
+            ->header('Retry-After', 30);
     }
 }
