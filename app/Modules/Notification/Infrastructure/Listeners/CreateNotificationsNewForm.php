@@ -8,10 +8,10 @@ use App\Modules\Notification\Application\Actions\Telegram\CreateTelegramNotifica
 use App\Modules\Order\Application\Actions\ViewOrderUseCase;
 use App\Modules\Shared\Application\Interfaces\Mail\MailServiceInterface;
 use App\Modules\Shared\Domain\Entities\Mail\Recipient;
-use App\Modules\Shared\Infrastructure\Events\LeadCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
 use NotificationChannels\Max\Exceptions\CouldNotSendNotification;
 
-readonly class CreateNotificationsFromFormBack
+readonly class CreateNotificationsNewForm
 {
     /**
      * Create the event listener.
@@ -29,32 +29,19 @@ readonly class CreateNotificationsFromFormBack
      * Handle the event.
      * @throws CouldNotSendNotification
      */
-    public function handle(LeadCollected $form): void
+    public function handle(LeadFormCollected $form): void
     {
         //MAINDO Включить перед запуском
         return;
 
         $leadData = $form->leadData;
 
-        //Готовим письмо
-        if (is_null($leadData->orderId)) {
-            $template = MailTemplateRegistry::get('lead.form');
-            $data = $leadData->data;
-        } else {
-            $template = MailTemplateRegistry::get('lead.order');
-            //
-
-            $data = $this->viewOrderUseCase->execute($leadData->orderId);
-
-        }
-
+        $template = MailTemplateRegistry::get('lead.form');
+        $data = $leadData->data;
 
         $this->mailService->send(
             $template,
-            [
-                'data' => $data,
-                'orderId' => $leadData->orderId,
-            ],
+            ['data' => $data,],
             new Recipient(email: config('mail.notification.address'), clientId: null)
         );
 

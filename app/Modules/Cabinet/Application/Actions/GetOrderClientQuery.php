@@ -56,7 +56,7 @@ readonly class GetOrderClientQuery
                 //MAINDO !!!
                 productPublished: true,
                 productParser: false,
-                productSlug: $productItemData->code,
+                productSlug: $productItemData->slug,
 
                 quantity: $item->quantity,
                 baseCost: $item->baseCost,

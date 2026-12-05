@@ -23,9 +23,9 @@ use App\Modules\Order\Domain\ValueObjects\OrderSellType;
 use App\Modules\Order\Domain\ValueObjects\OrderStatus;
 use App\Modules\Order\Infrastructure\Events\OrderHasCreated;
 use App\Modules\Order\Infrastructure\Models\Order;
-use App\Modules\Shared\Application\DTOs\Lead\LeadSourceData;
+use App\Modules\Shared\Application\DTOs\Lead\LeadSourceFormData;
 use App\Modules\Shared\Application\Interfaces\TransactionManagerInterface;
-use App\Modules\Shared\Infrastructure\Events\LeadCollected;
+use App\Modules\Shared\Infrastructure\Events\LeadFormCollected;
 use App\Modules\Shop\Application\DTOs\ClientContext;
 use Carbon\Carbon;
 use Illuminate\Events\Dispatcher;
@@ -121,13 +121,13 @@ readonly class CreateOrderFromCartService
             $this->orderCalculateService->execute($orderEntity->id);
 
             //FIXME Создание Lead тест
-            $leadData = new LeadSourceData(
+            $leadData = new LeadSourceFormData(
                 id: $orderEntity->id,
                 able: 'order.order',
                 data: [],
                 orderId: $orderEntity->id,
             );
-            $this->dispatcher->dispatch(new LeadCollected($leadData));
+            $this->dispatcher->dispatch(new LeadFormCollected($leadData));
             $this->dispatcher->dispatch(new OrderHasCreated($orderEntity->id));
 
             $log = new OrderLoggerCreateData(action: 'Заказ создан из корзины',);
