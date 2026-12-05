@@ -48,12 +48,13 @@ readonly class CreateNotificationsNewOrder
             new Recipient(email: config('mail.notification.address'), clientId: null)
         );
 
-        return;
+        $strings[] = 'Новый заказ #' . (string)$leadData->orderId;
+        $url = route('admin.order.edit', $leadData->orderId);
 
         //Уведомления в рабочие чаты
         if (config('app.env') == 'production') {
-            $this->maxNotificationUseCase->execute($leadData);
-            $this->telegramNotificationUseCase->execute($leadData);
+            $this->maxNotificationUseCase->execute($strings, $url);
+            $this->telegramNotificationUseCase->execute($strings, $url);
         }
     }
 }

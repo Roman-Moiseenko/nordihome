@@ -45,12 +45,17 @@ readonly class CreateNotificationsNewForm
             new Recipient(email: config('mail.notification.address'), clientId: null)
         );
 
-        return;
+        $strings[] = 'Форма обратной связи';
+        $strings[] = $leadData->data['form'];
+        unset($leadData->data['form']);
+        unset($leadData->data['agreement']);
+        foreach ($leadData->data as $key => $value)
+            $strings[] = $key . ': ' . $value;
 
         //Уведомления в рабочие чаты
         if (config('app.env') == 'production') {
-            $this->maxNotificationUseCase->execute($leadData);
-            $this->telegramNotificationUseCase->execute($leadData);
+            $this->maxNotificationUseCase->execute($strings, null);
+            $this->telegramNotificationUseCase->execute($strings, null);
         }
     }
 }
