@@ -84,14 +84,6 @@ class ClearCommand extends Command
         //FIXME - очистка уведомлений
         $this->info('Уведомления очищены');
 
-        /** @var Report[] $reports */
-        $reports = Report::get();
-        foreach ($reports as $report) {
-            unlink($report->file);
-            $report->delete();
-        }
-        $this->info('Отчеты удалены');
-
         $this->info('*******');
 
 

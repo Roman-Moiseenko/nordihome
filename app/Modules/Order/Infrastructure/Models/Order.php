@@ -7,7 +7,6 @@ use App\Modules\Accounting\Entity\MovementDocument;
 use App\Modules\Accounting\Infrastructure\Models\Organization;
 use App\Modules\Auth\Infrastructure\Models\Client;
 use App\Modules\Auth\Infrastructure\Models\Staff;
-use App\Modules\Catalog\Infrastructure\Models\Product;
 use App\Modules\Discount\Entity\Coupon;
 use App\Modules\Discount\Entity\Discount;
 use App\Modules\Lead\Infrastructure\Models\Lead;
@@ -17,8 +16,6 @@ use App\Modules\Order\Entity\Order\OrderExpense;
 use App\Modules\Order\Entity\Order\OrderExpenseRefund;
 use App\Modules\Order\Entity\Order\OrderPayment;
 use App\Modules\Order\Entity\Order\OrderResponsible;
-use App\Modules\Order\Entity\OrderReserve;
-use App\Modules\Service\Entity\Report;
 use App\Traits\HtmlInfoData;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -27,7 +24,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
-use Illuminate\Database\Eloquent\Relations\MorphOne;
 use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use JetBrains\PhpStorm\Pure;
@@ -77,7 +73,6 @@ use JetBrains\PhpStorm\Pure;
  * @property Coupon $coupon
  * @property OrderExpenseRefund $refund УДАЛИТЬ
  * @property OrderLogger[] $logs
- * @property Report $invoice
  * @property SystemMail[] $systemMails
  * @property Lead $lead
  */
@@ -208,7 +203,7 @@ class Order extends Model
     {
         if ($this->finished && $value != OrderHistoryStatus::COMPLETED_REFUND) throw new \DomainException('Заказ закрыт, статус менять нельзя');
         if ($this->isStatus($value)) throw new \DomainException('Статус уже назначен');
-       //if ($this->status->value > $value) throw new \DomainException('Нарушена последовательность статусов');
+        //if ($this->status->value > $value) throw new \DomainException('Нарушена последовательность статусов');
 
         $this->statuses()->create(['value' => $value, 'comment' => $comment]);
 
@@ -217,7 +212,7 @@ class Order extends Model
             OrderHistoryStatus::COMPLETED,
             OrderHistoryStatus::COMPLETED_REFUND,
             OrderHistoryStatus::RETURNED
-            ])) $this->update(['finished' => true]);
+        ])) $this->update(['finished' => true]);
         if ($value == OrderHistoryStatus::PAID) $this->update(['paid' => true]);
     }
 
@@ -242,17 +237,6 @@ class Order extends Model
             $item->updateReserves($addDays);
         }
     }
-
-    public function setNumber(): void
-    {
-        if (is_null($this->number)) { //Не меняем уже назначенный номер
-            $count = Order::where('number', '<>', null)->max('number');
-            $this->number = (int)$count + 1;
-            $this->save();
-        }
-    }
-
-    ///*** GET-еры
 
     /**
      * Доступные статусы для текущего заказа, ограниченные сверху
@@ -292,55 +276,13 @@ class Order extends Model
         return self::TYPES[$this->type];
     }
 
-    public function getReserveTo(): ?Carbon
-    {
-        /** @var OrderItem $item */
-        if ($this->items()->count() == 0) return now();
-        $item = $this->items()->where('preorder', false)->first();
 
-        if (is_null($item) || is_null($item->reserves)) return now();
-        /** @var OrderReserve $reserve */
-        $reserve = $item->reserves()->first();
-        if (empty($reserve)) return null;
-        return $reserve->reserve_at;
-    }
-
-    /**
-     * Получить элемент заказа по Товару и типу (в наличии/на заказ)
-     * @param Product $product
-     * @param bool $preorder
-     * @return OrderItem|null
-     */
-    public function getItem(Product $product, bool $preorder = false): ?OrderItem
-    {
-        foreach ($this->items as $orderItem) {
-            if ($orderItem->product->id == $product->id && $orderItem->preorder == $preorder) return $orderItem;
-        }
-        return null;
-    }
-
-    public function getAddition(int $addition_id):? OrderAddition
-    {
-        foreach ($this->additions as $addition) {
-            if ($addition->addition_id == $addition_id) return $addition;
-        }
-        return null;
-    }
     public function getManager(): ?Staff
     {
         if (is_null($this->staff_id)) return null;
         return $this->staff->first();
     }
 
-    public function getNameManager(bool $short = false): string
-    {
-        if (is_null($this->staff)) return '-';
-        if ($short) {
-            return $this->staff->fullname->getShortName();
-        } else {
-            return $this->staff->fullname->getFullName();
-        }
-    }
 
     /**
      * Доля выдачи заказа 0 - не выдан, 1 -выдан 100%
@@ -363,18 +305,6 @@ class Order extends Model
         $result = 0;
         foreach ($this->items as $item) {
             $result += $item->base_cost * $item->quantity;
-        }
-        return $result;
-    }
-
-    /**
-     * Базовая стоимость всех товаров, за исключением Акционных и Бонусных
-     */
-    public function getBaseAmountNotDiscount(): float
-    {
-        $result = 0;
-        foreach ($this->items as $item) {
-            if (is_null($item->discount_id)) $result += $item->base_cost * $item->quantity;
         }
         return $result;
     }
@@ -576,11 +506,6 @@ class Order extends Model
         return $this->belongsTo(Organization::class, 'trader_id', 'id');
     }
 
-    public function invoice(): MorphOne
-    {
-        return $this->morphOne(Report::class, 'reportable');
-    }
-
     public function refund(): HasOne
     {
         return $this->hasOne(OrderExpenseRefund::class, 'order_id', 'id');
@@ -735,13 +660,13 @@ class Order extends Model
             }
         }
         foreach ($this->expenses as $expense) {
-                $documents[] = [
-                    'name' => 'Распоряжение № ' .$expense->number . ' от ' . $expense->created_at->format('d-m-y'),
-                    'link' => route('admin.order.expense.show', $expense, false),
-                    'type' => 'success',
-                    'completed' => $expense->isCompleted(),
-                    'children' => $expense->relatedDocuments(),
-                ];
+            $documents[] = [
+                'name' => 'Распоряжение № ' .$expense->number . ' от ' . $expense->created_at->format('d-m-y'),
+                'link' => route('admin.order.expense.show', $expense, false),
+                'type' => 'success',
+                'completed' => $expense->isCompleted(),
+                'children' => $expense->relatedDocuments(),
+            ];
         }
 
         return [
