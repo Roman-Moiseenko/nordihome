@@ -5,6 +5,7 @@ namespace App\Modules\Order\Presentation\Http\Controllers\Web;
 
 
 use App\Http\Controllers\Controller;
+use App\Modules\Order\Application\Actions\Mail\SendMailOrderInvoiceUseCase;
 use App\Modules\Order\Application\Actions\Order\IndexOrderUseCase;
 use App\Modules\Order\Application\Actions\Order\SetAssemblagesOrderUseCase;
 use App\Modules\Order\Application\Actions\Order\SetCouponOrderUseCase;
@@ -51,13 +52,13 @@ use Inertia\Response;
 class OrderController extends Controller
 {
     public function __construct(
-        private readonly ViewOrderUseCase              $viewOrderUseCase,
-        private readonly AddProductOrderUseCase        $addProductOrderUseCase,
-        private readonly UpdateOrderItemUseCase        $updateOrderItemUseCase,
-        private readonly RemoveOrderItemUseCase        $removeOrderItemUseCase,
-        private readonly AddAdditionOrderUseCase       $addAdditionOrderUseCase,
-        private readonly ChangePreOrderItemService     $changePreOrderItemService,
-        private readonly UpdateOrderAdditionUseCase    $updateOrderAdditionUseCase,
+        private readonly ViewOrderUseCase               $viewOrderUseCase,
+        private readonly AddProductOrderUseCase         $addProductOrderUseCase,
+        private readonly UpdateOrderItemUseCase         $updateOrderItemUseCase,
+        private readonly RemoveOrderItemUseCase         $removeOrderItemUseCase,
+        private readonly AddAdditionOrderUseCase        $addAdditionOrderUseCase,
+        private readonly ChangePreOrderItemService      $changePreOrderItemService,
+        private readonly UpdateOrderAdditionUseCase     $updateOrderAdditionUseCase,
         private readonly RemoveOrderAdditionUseCase     $removeOrderAdditionUseCase,
         private readonly SetDiscountOrderUseCase        $setDiscountOrderUseCase,
         private readonly SetCouponOrderUseCase          $setCouponOrderUseCase,
@@ -74,6 +75,7 @@ class OrderController extends Controller
         private readonly AssignClientToOrderService     $assignClientToOrderService,
         private readonly StatusInWorkOrderService       $statusInWorkOrderService,
         private readonly IndexOrderLoggerUseCase        $loggerUseCase,
+        private readonly SendMailOrderInvoiceUseCase    $sendMailOrderInvoiceUseCase,
     )
     {
     }
@@ -167,6 +169,12 @@ class OrderController extends Controller
     {
         $this->statusAwaitingOrderService->execute($id, $request->input('emails'), $permission);
         return redirect()->back()->with('success', 'Заказ ожидает оплаты');
+    }
+
+    public function sendInvoice(int $id, Request $request, UserPermission $permission)
+    {
+        $this->sendMailOrderInvoiceUseCase->execute($id, $request->input('emails'), $permission);
+        return redirect()->back()->with('success', 'Счет отправлен');
     }
 
     public function statusCompleted(int $id, Request $request, UserPermission $permission): RedirectResponse
@@ -299,4 +307,5 @@ class OrderController extends Controller
         $this->removeOrderAdditionUseCase->execute($id, $addition, $permission);
         return redirect()->back()->with('success', 'Услуга удалена');
     }
+
 }
