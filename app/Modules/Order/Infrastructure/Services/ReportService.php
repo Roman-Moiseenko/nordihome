@@ -329,7 +329,7 @@ class ReportService
             $activeWorksheet->mergeCells($cells_right); //Проверить на всех шаблонах
 
         }
-            $activeWorksheet->setCellValue($cells_right, 'Страница ' . $number_page);
+        $activeWorksheet->setCellValue($cells_right, 'Страница ' . $number_page);
 
         $activeWorksheet->getStyle($cells_right)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_RIGHT);
         $activeWorksheet->getStyle($cells_right)->getFont()->setItalic(true);
@@ -405,7 +405,7 @@ class ReportService
         $text =  $organization->full_name . ', ' .
             'ИНН ' . $organization->inn . ', ' .
             'КПП ' . $organization->kpp . ', ' .
-            $organization->legal_address->post . ', ' . $organization->legal_address->address . ', ' .
+            $organization->legal_address . ', ' .
             phone($organization->phone);
         if ($withBank)
             $text .= ', р/с ' . $organization->pay_account .

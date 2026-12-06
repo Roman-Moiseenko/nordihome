@@ -10,21 +10,23 @@ use App\Modules\Shared\Domain\Entities\Mail\Recipient;
 use App\Modules\Shared\Domain\ValueObjects\QueueName;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use App\Modules\Mail\Entity\MailTemplate;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Bus\Queueable;
 
 class SystemMailService implements MailServiceInterface
 {
 
-    public function create(AbstractMailable $mailable, int $user_id, array $emails): SystemMail
+    public function create(AbstractMailable $mailable, int $client_id, array $emails): SystemMail
     {
 
 
-        return SystemMail::register($mailable, $user_id, $emails);
+        return SystemMail::register($mailable, $client_id, $emails);
     }
 
     public function repeat(SystemMail $mail): void
@@ -43,21 +45,22 @@ class SystemMailService implements MailServiceInterface
         });
     }
 
-    public function send(MailTemplate $template, array $data, Recipient $recipient): void
+    public function send(MailTemplate $template, array $data, Recipient $recipient, array $attachments = []): void
     {
-        JobSystemMail::dispatch($template, $data, $recipient)->onQueue(QueueName::MAIL);
+        JobSystemMail::dispatch($template, $data, $recipient, $attachments)->onQueue(QueueName::MAIL);
     }
 
-    public function sendJob(MailTemplate $template, array $data, Recipient $recipient): void
+    public function sendJob(MailTemplate $template, array $data, Recipient $recipient, array $attachments = []): void
     {
         // Создаём стандартное Laravel-письмо «на лету», без отдельных классов
-        $mail = new class($template, $data) extends Mailable
+        $mail = new class($template, $data, $attachments) extends Mailable
         {
             use Queueable, SerializesModels;
 
             public function __construct(
                 private readonly MailTemplate $template,
                 private readonly array        $data,
+                private readonly array        $attachmentPaths,
             ) {}
 
             public function envelope(): Envelope
@@ -81,15 +84,30 @@ class SystemMailService implements MailServiceInterface
 
             public function attachments(): array
             {
-                return $this->template->getAttachments($this->data);
+                return array_merge(
+                    $this->template->getAttachments($this->data),
+                    array_map(
+                        static fn (string $path) => Attachment::fromPath($path),
+                        $this->attachmentPaths,
+                    ),
+                );
             }
         };
 
         Mail::mailer('system')->to($recipient->email)->send($mail);
 
-        // Логирование в SystemMail для статистики (если нужно)
-        if (!is_null($recipient->clientId))
-            SystemMail::register($mail, $recipient->clientId, [$recipient->email]);
+        // Логирование в SystemMail для статистики. Не должно ронять задачу
+        // после успешной отправки письма, иначе очередь повторно отправит письмо.
+        try {
+            if (!is_null($recipient->clientId)) {
+                SystemMail::register($mail, $recipient->clientId, [$recipient->email]);
+            }
+        } catch (\Throwable $e) {
+            Log::error('Ошибка логирования письма в SystemMail: ' . $e->getMessage(), [
+                'template' => $template->code,
+                'email' => $recipient->email,
+            ]);
+        }
     }
 
 }
