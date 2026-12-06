@@ -36,7 +36,7 @@
                     </el-input>
                 </span>
                 <span v-else>
-                    <span class="text-green-800">{{ func.price(scope.row.sell_cost) }}</span>
+                    <span class="text-green-800">{{ func.price(scope.row.sellCost) }}</span>
                     <span v-if="scope.row.percentDiscount > 0" class="text-green-800 ml-2"> -{{
                             scope.row.percentDiscount
                         }}%</span>
