@@ -10,7 +10,7 @@ use Illuminate\Console\ConfirmableTrait;
 class ResetPublishedCommand extends Command
 {
     use ConfirmableTrait;
-    protected $signature = 'published:reset';
+    protected $signature = 'catalog:product-published-reset';
 
     /**
      * The console command description.
