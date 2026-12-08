@@ -72,7 +72,6 @@ class IkeaProductApi implements IkeaProductApiInterface
         $pattern =  '#<script type="text/hydrate"[^>]*>(.+?)</script>#su';// '#<script type="text\/hydrate">(.+?)<\/script>#su';
         preg_match_all($pattern, $pageProduct, $res);
 
-        //dd($res);
         foreach ($res[1] as  $item_res) {
             $_itemArray = json_decode($item_res, true);
             if (!isset($_itemArray[0]['loaderData'])) continue;

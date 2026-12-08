@@ -35,7 +35,7 @@
                 @endforeach
             </div>
         @endif
-            <x-widget.numeric name="price" min-value="{{ $filters->minPrice }}" max-value="{{ $filters->maxPrice }}"
+            <x-widget.numeric name="price" min-value="{{ $filters->price->min }}" max-value="{{ $filters->price->max }}"
                               current-min="{{ $request['price'][0] ?? '' }}"
                               current-max="{{ $request['price'][1] ?? '' }}"
                               class="mt-3">

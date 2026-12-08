@@ -31,10 +31,11 @@
     <script>
         window.dataLayer = window.dataLayer || [];
         window.METRIKA_ID = {{ $web->metrika }};
-        var fired = false;
-        window.addEventListener('scroll', () => {
-            if (fired === false) {
-                fired = true;
+
+        //var fired = false;
+        //window.addEventListener('scroll', () => {
+            //if (fired === false) {
+//                fired = true;
                 setTimeout(() => {
                     //Если метрика задана, запускаем
                     @if(!empty($web->metrika))
@@ -64,8 +65,8 @@
                     @endif
                     //document.head.appendChild("//code.jivosite.com/widget/IWidqpXM0K");
                 }, 4000)
-            }
-        });
+        //    }
+        //});
     </script>
     <!-- Begin Talk-Me {literal} -->
     <script>
