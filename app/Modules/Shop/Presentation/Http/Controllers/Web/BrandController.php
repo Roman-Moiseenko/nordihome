@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Modules\Shop\Presentation\Http\Controllers\Web;
 
-use App\Modules\Shop\Application\Brand\BrandPageQuery;
+use App\Modules\Shop\Application\Queries\Brand\BrandPageQuery;
 use Illuminate\Contracts\View\Factory;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
