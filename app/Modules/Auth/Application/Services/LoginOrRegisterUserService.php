@@ -47,6 +47,7 @@ readonly class LoginOrRegisterUserService
             //Привязываем новый user к клиенту
             $registerDto = new RegisterUserData($dto->email, $dto->password);
             $this->registerUserClientUseCase->execute($client->id, $registerDto, new UserPermission());
+
             return 'verification';
         }
 

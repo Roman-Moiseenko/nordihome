@@ -72,6 +72,7 @@ class AuthController extends Controller
     public function loginClient(Request $request): JsonResponse
     {
         $dto = LoginData::validateAndCreate($request->all());
+
         //Выходим из другого логина, возможно это staff
         $this->logoutUser->execute($request);
         //Если клиент не верифицирован
@@ -101,6 +102,7 @@ class AuthController extends Controller
                 return \response()->json('token');
             }
         }
+
         $result = $this->loginOrRegisterUserService->execute($dto);
 
         if ($result == 'login') {
@@ -110,7 +112,6 @@ class AuthController extends Controller
             //Попытка регистрации — клиент получил код верификации
             $this->recordAnalyticsAction(ActionType::REGISTER_ATTEMPT);
         }
-
         return \response()->json($result);
 
     }

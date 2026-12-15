@@ -26,4 +26,14 @@ class LoginData extends Data
         #[Nullable, BooleanType]
         public readonly bool $newsletter = false,
     ) {}
+
+    public static function messages(): array
+    {
+        return [
+            'email.required' => 'Введите электронную почту',
+            'email.email' => 'Введите корректный адрес электронной почты',
+            'password.required' => 'Введите пароль',
+            'password.min' => 'Пароль должен содержать не менее 6 символов',
+        ];
+    }
 }

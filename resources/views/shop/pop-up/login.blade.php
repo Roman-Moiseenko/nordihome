@@ -29,6 +29,7 @@
                             <button id="show-hide-password-confirmation" class="btn btn-secondary" type="button" data-target-input="#password-confirmation"><i class="fa-light fa-eye"></i></button>
                         </div>
                         <div id="password-confirmation-error" class="fs-7 text-danger mt-2" style="display: none">Пароли не совпадают</div>
+                        <div id="registration-error" class="fs-7 text-danger mt-2" style="display: none">Пароли не совпадают</div>
                         <div class="form-floating my-3">
                             <input type="text" class="form-control" name="verify_token" id="verify_token"
                                    placeholder="Код верификации" autocomplete="off">

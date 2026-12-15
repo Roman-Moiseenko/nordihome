@@ -19,6 +19,7 @@ window.$ = jQuery;
         const checkNewsletter = loginPopup.find('input[name="newsletter"]');
         const tokenError = $('#token-error');
         const passwordError =$('#password-error')
+        const registrationError =$('#registration-error')
         const forgotPassword = $('#forgot-password');
         const registration = $('#registration');
         const repeatPassword = $('#repeat-password');
@@ -31,6 +32,7 @@ window.$ = jQuery;
 
         //Переключение режима Войти/Регистрация
         registration.on('click', function (e) {
+            registrationError.hide()
             e.preventDefault();
             isRegistration = !isRegistration;
             if (isRegistration) {
@@ -89,7 +91,8 @@ window.$ = jQuery;
                     agreement: checkAgreement.prop('checked') ? 1 : 0,
                     newsletter: checkNewsletter.prop('checked') ? 1 : 0
                 }, function (data) {
-                    console.log(data)
+
+                    console.log('***', data)
 
                     tokenError.hide();
                     passwordError.hide();
@@ -109,7 +112,10 @@ window.$ = jQuery;
                         alert('Ваш аккаунт заблокирован!')
                     }
                 }
-            );
+            ).catch(response => {
+                registrationError.text(response.responseJSON.message)
+                registrationError.show()
+            });
 
         });
     }
