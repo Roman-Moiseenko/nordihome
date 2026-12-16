@@ -145,7 +145,7 @@ readonly class TagPageQuery
             $meta->addImage(OgImage::fromData($mainInfo->image));
         }
 
-        $schema = $this->schemaBuilder->buildForProductIndex($productCards, $mainInfo->slug, 'tag', $faq, $meta);
+        $schema = $this->schemaBuilder->buildForProductIndex($productCards, $mainInfo->name, $mainInfo->slug, 'tag', $faq, $meta);
 
         return new ProductIndexPageData(
             mainInfo: $mainInfo,
