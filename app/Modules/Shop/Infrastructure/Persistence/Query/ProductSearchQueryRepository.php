@@ -119,6 +119,8 @@ class ProductSearchQueryRepository
                 '=',
                 'attributes_products.attribute_id'
             )
+            ->join('products', 'products.id', '=', 'attributes_products.product_id')
+            ->where('products.published', true)
             ->whereRaw('LOWER(attribute_variants.name) LIKE ?', [$pattern])
             ->whereRaw(
                 'JSON_CONTAINS(attributes_products.value, CAST(attribute_variants.id AS JSON))'

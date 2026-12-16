@@ -18,7 +18,7 @@ class ProductController extends ShopAbstractController
     public function __construct(
         private readonly ProductViewQuery       $productViewQuery,
         private readonly PageProductSearchQuery $productSearchQuery,
-        private readonly CatalogSearchQuery     $fullSearchQuery,
+       // private readonly CatalogSearchQuery     $fullSearchQuery,
         private readonly TrackSearchService     $trackSearchService,
         private readonly SearchQuery            $searchQuery,
     )
@@ -60,10 +60,6 @@ class ProductController extends ShopAbstractController
         $client = $this->getClient($request);
         $data = $this->searchQuery->execute($search, $client);
 
-        //Учитываем только нулевой результат
-      /*  if (empty($data->products)) {
-            $this->trackSearchService->execute($search, 0);
-        }*/
         return \response()->json($data);
     }
 
