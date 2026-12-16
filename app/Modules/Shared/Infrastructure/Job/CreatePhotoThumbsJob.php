@@ -35,7 +35,7 @@ class CreatePhotoThumbsJob implements ShouldQueue
                 return;
             }
 
-            foreach ($settings->getImage()->thumbs as $thumb) {
+            foreach ($settings->image->thumbs as $thumb) {
                 $photoService->createThumbs(
                     photoId: $photo->id,
                     modelType: $photo->model_type,

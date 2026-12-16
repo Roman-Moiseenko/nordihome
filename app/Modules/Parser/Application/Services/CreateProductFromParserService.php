@@ -21,6 +21,7 @@ use App\Modules\Parser\Application\Actions\Product\AttachProductToParserUseCase;
 use App\Modules\Parser\Application\Actions\Product\SetDimensionsProductFromParserUseCase;
 use App\Modules\Parser\Domain\Entities\ParserProductEntity;
 use App\Modules\Parser\Domain\Interfaces\ParserProductRepositoryInterface;
+use App\Modules\Setting\Entity\Settings;
 use App\Modules\Setting\Repository\SettingRepository;
 use App\Modules\Shared\Application\DTOs\JobPhotoCopyData;
 use App\Modules\Shared\Domain\Entities\UserPermission;
@@ -47,6 +48,7 @@ readonly class CreateProductFromParserService
         private SettingRepository                     $settingRepository,
         private CalculateRetailPriceUseCase           $calculateRetailPriceUseCase,
         private CreatePriceOutboxUseCase              $createPriceOutboxUseCase,
+        private Settings                              $settings,
     )
     {
 
@@ -132,7 +134,7 @@ readonly class CreateProductFromParserService
         $this->createPriceOutboxUseCase->execute($dtoOut); //Сохраняем цену для выгрузки в 1С
 
         //Установить цену из для товаров в злотах по курсу
-        $ratio = $this->settingRepository->getParser()->parser_coefficient;
+        $ratio = $this->settings->parser->parser_coefficient;
         //Рыночная цена
         $dtoPrice = new SetProductPriceData(
             productId: $productEntity->id,
