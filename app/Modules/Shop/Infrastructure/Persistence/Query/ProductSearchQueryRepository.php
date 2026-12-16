@@ -91,6 +91,7 @@ class ProductSearchQueryRepository
 
         // 1. Поиск по полям таблицы products
         $productIds = DB::table('products')
+            ->where('published', true)
             ->where(function ($query) use ($pattern) {
                 foreach (self::PRODUCT_SEARCH_FIELDS as $field) {
                     $query->orWhereRaw('LOWER(' . $field . ') LIKE ?', [$pattern]);
@@ -102,6 +103,7 @@ class ProductSearchQueryRepository
 
         // 2. Поиск по названию бренда
         $brandIds = DB::table('products')
+            ->where('published', true)
             ->join('brands', 'brands.id', '=', 'products.brand_id')
             ->whereRaw('LOWER(brands.name) LIKE ?', [$pattern])
             ->pluck('products.id')
